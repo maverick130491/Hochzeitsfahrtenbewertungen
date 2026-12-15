@@ -108,7 +108,7 @@
     setTimeout(function () {
       card.innerHTML =
         '<div class="gbw-stars" aria-label="' + r.stars + ' von 5 Sternen">' + stars(r.stars) + "</div>" +
-        '<p class="gbw-text">' + esc(r.text) + "</p>" +
+        '<p class="gbw-text">' + esc(r.text).replace(/ +([.!?,;:])/g, "\u00a0$1") + "</p>" +
         '<a class="gbw-more" hidden target="_blank" rel="noopener" href="' + esc(C.googleUrl) + '">Weiterlesen auf Google</a>' +
         '<div class="gbw-name">' + esc(r.name) + "</div>" +
         '<div class="gbw-meta">' + (C.showDate === false ? "Bewertung auf" : ago(r.date) + " auf") + "</div>" +
