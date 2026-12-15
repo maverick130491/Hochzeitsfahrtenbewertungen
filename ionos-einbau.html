@@ -1,14 +1,28 @@
-<!-- In IONOS: Element "HTML" einfügen und diesen Code hineinkopieren.
--->
+<!-- In IONOS: Element "HTML" einfügen und diesen Code hineinkopieren. -->
 <iframe id="gbw-frame"
         src="https://maverick130491.github.io/Hochzeitsfahrtenbewertungen/"
         title="Google-Bewertungen"
-        loading="lazy"
         style="width:100%;height:800px;border:0;display:block;overflow:hidden"
         scrolling="no"></iframe>
 <script>
-  window.addEventListener("message", function (e) {
-    if (e.origin.indexOf(".github.io") === -1 || !e.data || !e.data.gbwHeight) return;
-    document.getElementById("gbw-frame").style.height = e.data.gbwHeight + "px";
-  });
+  (function () {
+    var frame = document.getElementById("gbw-frame");
+    function grow(h) {
+      frame.style.height = h + "px";
+      // IONOS legt den Code in einen eigenen Rahmen: diesen, falls erlaubt, mitvergrößern
+      try {
+        var outer = window.frameElement;
+        if (outer) {
+          outer.style.height = h + "px";
+          outer.style.minHeight = h + "px";
+          if (outer.parentElement) outer.parentElement.style.minHeight = h + "px";
+        }
+      } catch (err) { /* von IONOS blockiert: dann Höhe im Editor einstellen */ }
+    }
+    window.addEventListener("message", function (e) {
+      if (e.origin.indexOf(".github.io") === -1 || !e.data || !e.data.gbwHeight) return;
+      grow(e.data.gbwHeight);
+    });
+    grow(800);
+  })();
 </script>
