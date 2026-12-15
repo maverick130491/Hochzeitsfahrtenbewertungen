@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Google-Bewertungen</title>
+<style>
+  html,body{margin:0;padding:0;background:transparent}
+  body{font-family:"Montserrat",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .gbw{--gbw-accent:#b89a5e;--gbw-star:#fbbc04;--gbw-bg:#f7f7f7;--gbw-text:#222;
+       max-width:720px;margin:0 auto;padding:16px;color:var(--gbw-text);text-align:center;box-sizing:border-box}
+  .gbw-title{font-size:clamp(1.5rem,6vw,2.2rem);margin:0 0 24px;line-height:1.2}
+  .gbw-summary{background:var(--gbw-bg);border-radius:14px;padding:24px;margin-bottom:24px}
+  .gbw-summary-label{font-weight:700;font-size:1.4rem;margin-bottom:6px}
+  .gbw-summary-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+  .gbw-score{font-size:2rem;font-weight:700}
+  .gbw-count{color:#777}
+  .gbw-stars{color:var(--gbw-star);letter-spacing:2px;font-size:1.4rem;line-height:1}
+  .gbw-stars-lg{font-size:1.8rem}
+  .gbw-slider{position:relative}
+  .gbw-card{background:var(--gbw-bg);border-radius:14px;padding:32px 56px;min-height:230px;box-sizing:border-box;
+            display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .25s}
+  .gbw-card.is-fading{opacity:0}
+  .gbw-text{font-size:1.1rem;line-height:1.5;margin:0;white-space:pre-line}
+  .gbw-name{font-weight:700;font-size:1.15rem}
+  .gbw-meta{color:#888;font-size:.95rem}
+  .gbw-google{font-weight:600;font-size:1.3rem;letter-spacing:-.5px}
+  .gbw-google span:nth-child(1),.gbw-google span:nth-child(4){color:#4285f4}
+  .gbw-google span:nth-child(2),.gbw-google span:nth-child(6){color:#ea4335}
+  .gbw-google span:nth-child(3){color:#fbbc04}
+  .gbw-google span:nth-child(5){color:#34a853}
+  .gbw-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;
+           border:0;background:#222;color:#fff;font-size:1.8rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .gbw-nav:hover{background:var(--gbw-accent)}
+  .gbw-prev{left:-8px}.gbw-next{right:-8px}
+  .gbw-dots{display:flex;justify-content:center;gap:6px;margin:16px 0}
+  .gbw-dot{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:#ccc;cursor:pointer}
+  .gbw-dot.is-active{background:var(--gbw-accent)}
+  .gbw-cta{display:inline-block;margin-top:8px;padding:12px 22px;border:1px solid var(--gbw-accent);
+           border-radius:6px;color:var(--gbw-accent);text-decoration:none;font-weight:600}
+  .gbw-cta:hover{background:var(--gbw-accent);color:#fff}
+  @media (max-width:480px){.gbw-card{padding:28px 40px}.gbw-nav{width:38px;height:38px}}
+</style>
+</head>
+<body>
+<section class="gbw" aria-label="Kundenbewertungen">
+  <h2 class="gbw-title">Das sagen unsere Brautpaare über uns</h2>
+  <div class="gbw-summary">
+    <div class="gbw-summary-label">Gesamtbewertung</div>
+    <div class="gbw-summary-row">
+      <span class="gbw-score" id="gbw-score"></span>
+      <span class="gbw-stars gbw-stars-lg" id="gbw-summary-stars"></span>
+      <span class="gbw-count" id="gbw-count"></span>
+    </div>
+  </div>
+  <div class="gbw-slider">
+    <button class="gbw-nav gbw-prev" type="button" aria-label="Vorherige Bewertung">&#8249;</button>
+    <div class="gbw-card" id="gbw-card" aria-live="polite"></div>
+    <button class="gbw-nav gbw-next" type="button" aria-label="Nächste Bewertung">&#8250;</button>
+  </div>
+  <div class="gbw-dots" id="gbw-dots"></div>
+  <a class="gbw-cta" id="gbw-link" target="_blank" rel="noopener">Alle Bewertungen auf Google ansehen</a>
+</section>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var C, i = 0, timer = null;
+
+  function stars(n) { n = Math.round(n); return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
+  function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+  function ago(ym) {
+    var p = String(ym).split("-"), d = new Date(+p[0], (+p[1] || 1) - 1, 1), now = new Date();
+    var m = (now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth();
+    if (m < 1) return "diesen Monat";
+    if (m < 12) return m === 1 ? "vor 1 Monat" : "vor " + m + " Monaten";
+    var y = Math.floor(m / 12); return y === 1 ? "vor 1 Jahr" : "vor " + y + " Jahren";
+  }
+  var googleWord = "Google".split("").map(function (c) { return "<span>" + c + "</span>"; }).join("");
+
+  // Höhe an die IONOS-Seite melden, damit das iframe automatisch passt
+  function reportHeight() {
+    var h = Math.ceil(document.documentElement.scrollHeight);
+    if (window.parent !== window) window.parent.postMessage({ gbwHeight: h }, "*");
+  }
+  if (window.ResizeObserver) new ResizeObserver(reportHeight).observe(document.body);
+  window.addEventListener("load", reportHeight);
+
+  function render() {
+    var r = C.reviews[i], card = $("gbw-card");
+    card.classList.add("is-fading");
+    setTimeout(function () {
+      card.innerHTML =
+        '<div class="gbw-stars" aria-label="' + r.stars + ' von 5 Sternen">' + stars(r.stars) + "</div>" +
+        '<p class="gbw-text">' + esc(r.text) + "</p>" +
+        '<div class="gbw-name">' + esc(r.name) + "</div>" +
+        '<div class="gbw-meta">' + (C.showDate === false ? "Bewertung auf" : ago(r.date) + " auf") + "</div>" +
+        '<div class="gbw-google">' + googleWord + "</div>";
+      card.classList.remove("is-fading");
+      Array.prototype.forEach.call(document.querySelectorAll(".gbw-dot"), function (d, k) {
+        d.classList.toggle("is-active", k === i);
+      });
+      reportHeight();
+    }, 200);
+  }
+  function go(step) { i = (i + step + C.reviews.length) % C.reviews.length; render(); restart(); }
+  function restart() {
+    if (!C.autoplayMs) return;
+    clearInterval(timer); timer = setInterval(function () { go(1); }, C.autoplayMs);
+  }
+
+  fetch("reviews.json", { cache: "no-cache" })
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      C = data;
+      // Längsten Text einmal messen, damit die Karte beim Blättern nicht springt
+      var card = $("gbw-card"), maxH = 0;
+      C.reviews.forEach(function (r) {
+        card.innerHTML = '<div class="gbw-stars">★</div><p class="gbw-text">' + esc(r.text) +
+          '</p><div class="gbw-name">X</div><div class="gbw-meta">X</div><div class="gbw-google">G</div>';
+        maxH = Math.max(maxH, card.offsetHeight);
+      });
+      card.style.minHeight = maxH + "px";
+
+      $("gbw-score").textContent = Number(C.rating).toFixed(1).replace(".", ",");
+      $("gbw-summary-stars").textContent = stars(C.rating);
+      $("gbw-count").textContent = "(" + C.total + ")";
+      $("gbw-link").href = C.googleUrl;
+      C.reviews.forEach(function (_, k) {
+        var b = document.createElement("button");
+        b.className = "gbw-dot"; b.type = "button"; b.setAttribute("aria-label", "Bewertung " + (k + 1));
+        b.onclick = function () { i = k; render(); restart(); };
+        $("gbw-dots").appendChild(b);
+      });
+      document.querySelector(".gbw-prev").onclick = function () { go(-1); };
+      document.querySelector(".gbw-next").onclick = function () { go(1); };
+      render(); restart();
+    })
+    .catch(function () { $("gbw-card").textContent = "Bewertungen konnten nicht geladen werden."; reportHeight(); });
+})();
+</script>
+</body>
+</html>

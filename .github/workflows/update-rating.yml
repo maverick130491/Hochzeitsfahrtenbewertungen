@@ -1,0 +1,65 @@
+name: Google-Bewertung aktualisieren
+
+on:
+  schedule:
+    - cron: "17 4 * * *"   # täglich ca. 05:17 / 06:17 Uhr deutscher Zeit
+  workflow_dispatch:         # manuell startbar unter "Actions"
+
+permissions:
+  contents: write
+  pages: write
+  actions: write   # für das Wachhalten (siehe letzter Schritt)
+
+concurrency:
+  group: update-rating
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Note und Anzahl von Google holen
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          PLACE_ID: ${{ vars.PLACE_ID }}
+          JSON_PATH: ${{ vars.JSON_PATH || 'reviews.json' }}
+        run: node scripts/update-rating.mjs
+
+      - name: Änderung speichern
+        id: commit
+        env:
+          JSON_PATH: ${{ vars.JSON_PATH || 'reviews.json' }}
+        run: |
+          if git diff --quiet -- "$JSON_PATH"; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$JSON_PATH"
+          git commit -m "Google-Bewertung automatisch aktualisiert"
+          git pull --rebase
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: GitHub Pages neu bauen
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+
+      # GitHub deaktiviert zeitgesteuerte Workflows nach 60 Tagen ohne Commits.
+      # Das erneute "Enable" über die API setzt diesen Zähler zurück, ganz ohne Dummy-Commits.
+      - name: Workflow wach halten
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update-rating.yml/enable"

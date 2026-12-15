@@ -1,0 +1,51 @@
+{
+  "googleUrl": "https://search.google.com/local/reviews?placeid=ChIJ5yhWbtnmvkcRRFwWo28an-s",
+  "rating": 5.0,
+  "total": 25,
+  "autoplayMs": 7000,
+  "reviews": [
+    {
+      "name": "Peter B.",
+      "stars": 5,
+      "date": "2026-09",
+      "text": "Wundervolles Auto und sehr netter Kontakt.\nWürden wir immer wieder buchen!"
+    },
+    {
+      "name": "Bernd W.",
+      "stars": 5,
+      "date": "2025-12",
+      "text": "Ein toller Tag mit einem tollen Auto .\nVom Fahrzeug waren alle begeistert.\nAlles top"
+    },
+    {
+      "name": "Julia N.",
+      "stars": 5,
+      "date": "2024-12",
+      "text": "Wir danken Herrn Engelskirchen für den exzellenten Chauffeurservice an unserer Hochzeit. Der Jaguar glänzte in seiner vollsten Pracht und wir haben die Fahrten sehr genossen. Herr Engelskirchen strahlt eine sehr professionelle und ruhige Art aus und war für kleine Umwege oder ein kurzes Anhalten stets empfangend.\nWir würden jedem Hochzeitspaar diese Dienstleistung empfehlen. Absolut zuverlässig, zuvorkommend und einfach in der Kommunikation. Das Preis-Leistungs-Verhältnis stimmt auch. Herzlichen Dank, Julia & Sebastian N."
+    },
+    {
+      "name": "Anja R.",
+      "stars": 5,
+      "date": "2024-12",
+      "text": "Wir buchten die Fahrt mit dem wunderschönen Jaguar als Geschenk für das Brautpaar für die Fahrt von der Kirche in alfter zum Rolandsbogen in Remagen !\nDas Brautpaar: Wir haben die Fahrt sehr genossen mit dem charmanten Chauffeur !"
+    },
+    {
+      "name": "Manuela S.",
+      "stars": 5,
+      "date": "2023-12",
+      "text": "Wir haben den Jaguar zur Hochzeit unserer Tochter und unseres Schwiegersohnes als Überraschung gebucht und waren total begeistert Es war alles, wie vorher abgesprochen. Herr Engelskirchen war sehr pünktlich und überaus zuvorkommend. Stilvoller hätte die Fahrt nicht sein können. Das Brautpaar hat sich sehr darüber gefreut."
+    },
+    {
+      "name": "Andreas W.",
+      "stars": 5,
+      "date": "2022-12",
+      "text": "Die Fahrt war ein Hochzeitsgeschenk als Überraschung, über das wir uns sehr gefreut haben! Wir wurden pünktlich abgeholt und herzlich empfangen. Stets wurde die Tür aufgehalten und mit dem Kleid geholfen. Wir haben uns sehr wohl gefühlt und der Jaguar sieht sowohl von außen als auch von innen wirklich klasse aus! Uns wurde auch angeboten, noch eine Extrarunde zu drehen. Auf Nachfrage haben wir direkt die gemachten Fotos erhalten. Auf jeden Fall empfehlenswert!"
+    },
+    {
+      "name": "Erik S.",
+      "stars": 5,
+      "date": "2020-12",
+      "text": "Für uns als Brautpaar und alle Gäste ein unvergessliches Erlebnis. Reibungslose und zuverlässige Kommunikation. Traumhaft schönes Auto!\nWir wünschen Herrn Engelskirchen und seinem Jaguar alles Gute und eine gute Fahrt!"
+    }
+  ],
+  "showDate": true
+}
