@@ -22,7 +22,10 @@
   .gbw-card{background:var(--gbw-bg);border-radius:14px;padding:32px 56px;min-height:230px;box-sizing:border-box;
             display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .25s}
   .gbw-card.is-fading{opacity:0}
-  .gbw-text{font-size:1.1rem;line-height:1.5;margin:0;white-space:pre-line}
+  .gbw-text{font-size:1.1rem;line-height:1.5;margin:0;white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+  .gbw-more{color:var(--gbw-accent);font-size:.95rem;text-decoration:none;font-weight:600}
+  .gbw-more[hidden]{display:none}
+  @media (max-width:480px){.gbw-text{font-size:1rem;-webkit-line-clamp:7}}
   .gbw-name{font-weight:700;font-size:1.15rem}
   .gbw-meta{color:#888;font-size:.95rem}
   .gbw-google{font-weight:600;font-size:1.3rem;letter-spacing:-.5px}
@@ -94,9 +97,12 @@
       card.innerHTML =
         '<div class="gbw-stars" aria-label="' + r.stars + ' von 5 Sternen">' + stars(r.stars) + "</div>" +
         '<p class="gbw-text">' + esc(r.text) + "</p>" +
+        '<a class="gbw-more" hidden target="_blank" rel="noopener" href="' + esc(C.googleUrl) + '">Weiterlesen auf Google</a>' +
         '<div class="gbw-name">' + esc(r.name) + "</div>" +
         '<div class="gbw-meta">' + (C.showDate === false ? "Bewertung auf" : ago(r.date) + " auf") + "</div>" +
         '<div class="gbw-google">' + googleWord + "</div>";
+      var t = card.querySelector(".gbw-text"), more = card.querySelector(".gbw-more");
+      more.hidden = t.scrollHeight <= t.clientHeight + 2;
       card.classList.remove("is-fading");
       Array.prototype.forEach.call(document.querySelectorAll(".gbw-dot"), function (d, k) {
         d.classList.toggle("is-active", k === i);
@@ -118,7 +124,7 @@
       var card = $("gbw-card"), maxH = 0;
       C.reviews.forEach(function (r) {
         card.innerHTML = '<div class="gbw-stars">★</div><p class="gbw-text">' + esc(r.text) +
-          '</p><div class="gbw-name">X</div><div class="gbw-meta">X</div><div class="gbw-google">G</div>';
+          '</p><a class="gbw-more">X</a><div class="gbw-name">X</div><div class="gbw-meta">X</div><div class="gbw-google">G</div>';
         maxH = Math.max(maxH, card.offsetHeight);
       });
       card.style.minHeight = maxH + "px";
