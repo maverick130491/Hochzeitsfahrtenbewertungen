@@ -43,7 +43,17 @@
   .gbw-cta{display:inline-block;margin-top:8px;padding:12px 22px;border:1px solid var(--gbw-accent);
            border-radius:6px;color:var(--gbw-accent);text-decoration:none;font-weight:600}
   .gbw-cta:hover{background:var(--gbw-accent);color:#fff}
-  @media (max-width:480px){.gbw-card{padding:28px 40px}.gbw-nav{width:38px;height:38px}}
+  @media (max-width:480px){
+    .gbw{padding:8px 12px}
+    .gbw-summary{padding:14px;margin-bottom:14px}
+    .gbw-summary-label{font-size:1.15rem;margin-bottom:2px}
+    .gbw-score{font-size:1.6rem}.gbw-stars-lg{font-size:1.5rem}
+    .gbw-card{padding:20px 38px;gap:8px}
+    .gbw-nav{width:36px;height:36px;font-size:1.5rem}
+    .gbw-dots{margin:10px 0}
+    .gbw-cta{margin-top:0;padding:10px 18px}
+  }
+  .gbw.no-title .gbw-title{display:none}
 </style>
 </head>
 <body>
@@ -69,6 +79,8 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
+  // ?titel=0 blendet die Überschrift aus (Überschrift dann direkt in IONOS setzen)
+  if (/[?&]titel=0/.test(location.search)) document.querySelector(".gbw").classList.add("no-title");
   var C, i = 0, timer = null;
 
   function stars(n) { n = Math.round(n); return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
