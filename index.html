@@ -120,14 +120,26 @@
     .then(function (res) { return res.json(); })
     .then(function (data) {
       C = data;
-      // Längsten Text einmal messen, damit die Karte beim Blättern nicht springt
-      var card = $("gbw-card"), maxH = 0;
-      C.reviews.forEach(function (r) {
-        card.innerHTML = '<div class="gbw-stars">★</div><p class="gbw-text">' + esc(r.text) +
-          '</p><a class="gbw-more">X</a><div class="gbw-name">X</div><div class="gbw-meta">X</div><div class="gbw-google">G</div>';
-        maxH = Math.max(maxH, card.offsetHeight);
-      });
-      card.style.minHeight = maxH + "px";
+      // Längsten Text messen, damit die Karte beim Blättern nicht springt.
+      // Wird bei jeder Größenänderung wiederholt (IONOS lädt das iframe evtl. erst schmal/unsichtbar).
+      var card = $("gbw-card"), lastW = 0;
+      function measure() {
+        var w = card.clientWidth;
+        if (!w || w === lastW) return;
+        lastW = w;
+        var keep = card.innerHTML, maxH = 0;
+        card.style.minHeight = "0px";
+        C.reviews.forEach(function (r) {
+          card.innerHTML = '<div class="gbw-stars">★</div><p class="gbw-text">' + esc(r.text) +
+            '</p><a class="gbw-more">X</a><div class="gbw-name">X</div><div class="gbw-meta">X</div><div class="gbw-google">G</div>';
+          maxH = Math.max(maxH, card.offsetHeight);
+        });
+        card.innerHTML = keep;
+        card.style.minHeight = maxH + "px";
+        reportHeight();
+      }
+      measure();
+      var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(measure, 150); });
 
       $("gbw-score").textContent = Number(C.rating).toFixed(1).replace(".", ",");
       $("gbw-summary-stars").textContent = stars(C.rating);
