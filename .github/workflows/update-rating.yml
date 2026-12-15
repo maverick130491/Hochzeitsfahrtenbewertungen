@@ -27,7 +27,7 @@ jobs:
       - name: Note und Anzahl von Google holen
         env:
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
-          PLACE_ID: ${{ vars.PLACE_ID }}
+          PLACE_ID: ${{ vars.PLACE_ID || secrets.PLACE_ID || 'ChIJ5yhWbtnmvkcRRFwWo28an-s' }}
           JSON_PATH: ${{ vars.JSON_PATH || 'reviews.json' }}
         run: node scripts/update-rating.mjs
 
